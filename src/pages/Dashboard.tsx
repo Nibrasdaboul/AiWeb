@@ -22,6 +22,11 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { blink } from '@/lib/blink'
 import { useBlinkAuth } from '@blinkdotnew/react'
 import { toast } from 'sonner'
@@ -285,9 +290,21 @@ function StatsCard({ title, value, trend, icon: Icon, color }: { title: string, 
           <div className={cn("p-3 rounded-2xl transition-all duration-300 group-hover:scale-110", colorClasses[color])}>
             <Icon className="w-6 h-6" />
           </div>
-          <Button size="icon" variant="ghost" className="rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-            <Plus className="w-4 h-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                aria-label="Add entry"
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Add entry</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground font-medium tracking-wide uppercase">{title}</p>
