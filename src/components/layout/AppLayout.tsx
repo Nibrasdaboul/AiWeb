@@ -15,6 +15,11 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { blink } from '@/lib/blink'
 import { useBlinkAuth } from '@blinkdotnew/react'
 
@@ -108,14 +113,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {!isCollapsed && <span className="font-medium">Sign Out</span>}
           </Button>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-sm"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-          >
-            {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-sm"
+                onClick={() => setIsCollapsed(!isCollapsed)}
+                aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              >
+                {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p>{isCollapsed ? "Expand sidebar" : "Collapse sidebar"}</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
       </aside>
 
