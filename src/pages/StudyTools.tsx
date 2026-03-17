@@ -1,10 +1,10 @@
 import React from 'react'
-import { 
-  Sparkles, 
-  BookOpen, 
-  PenTool, 
-  BrainCircuit, 
-  FileText, 
+import {
+  Sparkles,
+  BookOpen,
+  PenTool,
+  BrainCircuit,
+  FileText,
   Zap,
   CheckCircle2,
   ChevronRight,
@@ -13,15 +13,20 @@ import {
   Copy,
   Download
 } from 'lucide-react'
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle, 
-  CardDescription 
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription
 } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { blink } from '@/lib/blink'
@@ -33,6 +38,22 @@ export default function StudyTools() {
   const [inputText, setInputText] = React.useState('')
   const [isGenerating, setIsGenerating] = React.useState(false)
   const [result, setResult] = React.useState<any>(null)
+
+  const handleCopy = () => {
+    if (!result) return
+    let textToCopy = ''
+    if (typeof result === 'string') {
+      textToCopy = result
+    } else if (Array.isArray(result)) {
+      if (activeTab === 'flashcards') {
+        textToCopy = result.map((c: any, i: number) => `Q${i + 1}: ${c.question}\nA${i + 1}: ${c.answer}`).join('\n\n')
+      } else if (activeTab === 'quiz') {
+        textToCopy = result.map((q: any, i: number) => `${i + 1}. ${q.question}\n${q.options.map((o: string, j: number) => `   ${String.fromCharCode(97 + j)}) ${o}${j === q.answerIndex ? ' (Correct)' : ''}`).join('\n')}`).join('\n\n')
+      }
+    }
+    navigator.clipboard.writeText(textToCopy)
+    toast.success('Copied to clipboard!')
+  }
 
   const handleSummarize = async () => {
     if (!inputText.trim()) return
@@ -134,34 +155,34 @@ export default function StudyTools() {
             <CardDescription>Paste your lecture notes or textbook snippets here</CardDescription>
           </CardHeader>
           <CardContent className="px-8 pb-8 space-y-6">
-            <Textarea 
-              placeholder="Start typing or paste notes here..." 
+            <Textarea
+              placeholder="Start typing or paste notes here..."
               className="min-h-[400px] rounded-2xl border-primary/10 focus-visible:ring-primary text-base leading-relaxed bg-background/50 resize-none p-6"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
             />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <ToolButton 
-                title="Summarizer" 
-                icon={FileText} 
+              <ToolButton
+                title="Summarizer"
+                icon={FileText}
                 active={activeTab === 'summarizer'}
                 onClick={() => { setActiveTab('summarizer'); setResult(null); }}
               />
-              <ToolButton 
-                title="Flashcards" 
-                icon={Zap} 
+              <ToolButton
+                title="Flashcards"
+                icon={Zap}
                 active={activeTab === 'flashcards'}
                 onClick={() => { setActiveTab('flashcards'); setResult(null); }}
               />
-              <ToolButton 
-                title="Quiz Simulator" 
-                icon={BrainCircuit} 
+              <ToolButton
+                title="Quiz Simulator"
+                icon={BrainCircuit}
                 active={activeTab === 'quiz'}
                 onClick={() => { setActiveTab('quiz'); setResult(null); }}
               />
             </div>
-            <Button 
-              size="lg" 
+            <Button
+              size="lg"
               className="w-full h-14 rounded-2xl font-bold gap-3 text-lg shadow-xl shadow-primary/20"
               disabled={isGenerating || !inputText.trim()}
               onClick={() => {
@@ -185,12 +206,34 @@ export default function StudyTools() {
             </div>
             {result && (
               <div className="flex gap-2">
-                <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 border border-primary/10 bg-background/50">
-                  <Copy className="w-4 h-4 text-primary" />
-                </Button>
-                <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 border border-primary/10 bg-background/50">
-                  <Download className="w-4 h-4 text-primary" />
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="rounded-full h-10 w-10 border border-primary/10 bg-background/50"
+                      onClick={handleCopy}
+                      aria-label="Copy to clipboard"
+                    >
+                      <Copy className="w-4 h-4 text-primary" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Copy to clipboard</TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="rounded-full h-10 w-10 border border-primary/10 bg-background/50"
+                      aria-label="Download results"
+                    >
+                      <Download className="w-4 h-4 text-primary" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Download results</TooltipContent>
+                </Tooltip>
               </div>
             )}
           </CardHeader>
@@ -238,8 +281,8 @@ export default function StudyTools() {
                           {item.options.map((opt: string, j: number) => (
                             <div key={j} className={cn(
                               "p-3 rounded-xl border text-sm transition-all",
-                              j === item.answerIndex 
-                                ? "bg-secondary/10 border-secondary/30 text-secondary font-bold" 
+                              j === item.answerIndex
+                                ? "bg-secondary/10 border-secondary/30 text-secondary font-bold"
                                 : "bg-background/50 border-border"
                             )}>
                               {opt}
@@ -262,11 +305,11 @@ export default function StudyTools() {
 
 function ToolButton({ title, icon: Icon, active, onClick }: { title: string, icon: any, active: boolean, onClick: () => void }) {
   return (
-    <button 
+    <button
       className={cn(
         "p-4 rounded-2xl border flex flex-col items-center gap-2 transition-all duration-300",
-        active 
-          ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 scale-105" 
+        active
+          ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 scale-105"
           : "bg-muted/50 border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
       )}
       onClick={onClick}
