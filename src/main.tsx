@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Toaster } from 'sonner'
 import { BlinkProvider, BlinkAuthProvider } from '@blinkdotnew/react'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import App from './App'
 import './index.css'
 
@@ -21,8 +22,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       publishableKey={import.meta.env.VITE_BLINK_PUBLISHABLE_KEY}
     >
       <BlinkAuthProvider>
-        <Toaster position="top-right" richColors />
-        <App />
+        <TooltipProvider>
+          <Toaster position="top-right" richColors />
+          <App />
+        </TooltipProvider>
       </BlinkAuthProvider>
     </BlinkProvider>
   </React.StrictMode>,
