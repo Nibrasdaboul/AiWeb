@@ -15,6 +15,11 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 import { blink } from '@/lib/blink'
 import { useBlinkAuth } from '@blinkdotnew/react'
 
@@ -64,10 +69,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-1">
           {navItems.map((item) => {
             const isActive = location.pathname === item.href
-            return (
+            const link = (
               <Link 
                 key={item.href} 
                 to={item.href}
+                aria-label={isCollapsed ? item.title : undefined}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group",
                   isActive 
@@ -79,6 +85,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 {!isCollapsed && <span className="font-medium">{item.title}</span>}
               </Link>
             )
+
+            if (isCollapsed) {
+              return (
+                <Tooltip key={item.href} delayDuration={0}>
+                  <TooltipTrigger asChild>
+                    {link}
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="font-medium">
+                    {item.title}
+                  </TooltipContent>
+                </Tooltip>
+              )
+            }
+
+            return link
           })}
         </nav>
 
@@ -108,14 +129,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {!isCollapsed && <span className="font-medium">Sign Out</span>}
           </Button>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-sm"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-          >
-            {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-          </Button>
+          <Tooltip delayDuration={0}>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                className="absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-sm"
+                onClick={() => setIsCollapsed(!isCollapsed)}
+              >
+                {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right" className="font-medium">
+              {isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            </TooltipContent>
+          </Tooltip>
         </div>
       </aside>
 
