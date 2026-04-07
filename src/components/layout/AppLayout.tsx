@@ -1,12 +1,12 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { 
-  LayoutDashboard, 
-  GraduationCap, 
-  Calendar, 
-  BarChart3, 
-  Sparkles, 
-  BookOpen, 
+import {
+  LayoutDashboard,
+  GraduationCap,
+  Calendar,
+  BarChart3,
+  Sparkles,
+  BookOpen,
   Settings,
   LogOut,
   ChevronLeft,
@@ -15,6 +15,11 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { blink } from '@/lib/blink'
 import { useBlinkAuth } from '@blinkdotnew/react'
 
@@ -42,7 +47,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen bg-background overflow-hidden font-sans">
       {/* Sidebar */}
-      <aside 
+      <aside
         className={cn(
           "relative flex flex-col border-r bg-card transition-all duration-300 ease-in-out",
           isCollapsed ? "w-20" : "w-64"
@@ -65,19 +70,28 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {navItems.map((item) => {
             const isActive = location.pathname === item.href
             return (
-              <Link 
-                key={item.href} 
-                to={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group",
-                  isActive 
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" 
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              <Tooltip key={item.href} delayDuration={0}>
+                <TooltipTrigger asChild>
+                  <Link
+                    to={item.href}
+                    aria-label={isCollapsed ? item.title : undefined}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group",
+                      isActive
+                        ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    <item.icon className={cn("w-5 h-5 shrink-0", isActive ? "text-white" : "group-hover:text-primary")} />
+                    {!isCollapsed && <span className="font-medium">{item.title}</span>}
+                  </Link>
+                </TooltipTrigger>
+                {isCollapsed && (
+                  <TooltipContent side="right">
+                    {item.title}
+                  </TooltipContent>
                 )}
-              >
-                <item.icon className={cn("w-5 h-5 shrink-0", isActive ? "text-white" : "group-hover:text-primary")} />
-                {!isCollapsed && <span className="font-medium">{item.title}</span>}
-              </Link>
+              </Tooltip>
             )
           })}
         </nav>
@@ -98,19 +112,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           )}
-          
-          <Button 
-            variant="ghost" 
-            className={cn("w-full justify-start gap-3 rounded-xl hover:bg-destructive/10 hover:text-destructive", isCollapsed && "px-0 justify-center")}
-            onClick={() => blink.auth.signOut()}
-          >
-            <LogOut className="w-5 h-5 shrink-0" />
-            {!isCollapsed && <span className="font-medium">Sign Out</span>}
-          </Button>
+
+          <Tooltip delayDuration={0}>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                aria-label={isCollapsed ? "Sign Out" : undefined}
+                className={cn("w-full justify-start gap-3 rounded-xl hover:bg-destructive/10 hover:text-destructive", isCollapsed && "px-0 justify-center")}
+                onClick={() => blink.auth.signOut()}
+              >
+                <LogOut className="w-5 h-5 shrink-0" />
+                {!isCollapsed && <span className="font-medium">Sign Out</span>}
+              </Button>
+            </TooltipTrigger>
+            {isCollapsed && (
+              <TooltipContent side="right">
+                Sign Out
+              </TooltipContent>
+            )}
+          </Tooltip>
 
           <Button
             variant="ghost"
             size="icon"
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             className="absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-sm"
             onClick={() => setIsCollapsed(!isCollapsed)}
           >
